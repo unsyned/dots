@@ -292,8 +292,8 @@ binds {
     Mod+Space {
       spawn-sh "noctalia msg panel-toggle launcher";
     }
-    Mod+P { spawn-sh "noctalia msg panel-toggle session"; }
-    Mod+X { spawn-sh "thunar"; }
+    Mod+X { spawn-sh "noctalia msg panel-toggle session"; }
+    // Mod+X { spawn-sh "thunar"; }
     // Mod+X { spawn-sh "yazi"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen | Noctalia" { spawn-sh "noctalia msg session lock"; }
     // Mod+Alt+P { power-off-monitors; }

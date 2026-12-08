@@ -48,10 +48,12 @@
       url = "github:Antiz96/oniri/v1.3.5";
       flake = false; # treat this as source code instead of a flake
     };
+
+    yapfast.url = "github:yapfast/yapfast";
   };
 
 
-  outputs =  {self, nixpkgs, nixpkgs-unstable, home-manager, zen-browser, noctalia, helium-flake, oniri-src, ... } @ inputs :
+  outputs =  {self, nixpkgs, nixpkgs-unstable, home-manager, zen-browser, noctalia, helium-flake, oniri-src, yapfast, ... } @ inputs :
     let
       lib = nixpkgs.lib;
       system = "x86_64-linux";
@@ -89,6 +91,74 @@
         inherit system;
         config.allowUnfree = true;
       };
+
+      # Generate NixOS configurations for all hosts
+    mkHosts = {
+      hostsDir ? ./hosts,
+    }:
+
+    let
+      # Automatically discover host directories
+      hosts = builtins.readDir hostsDir;
+
+      hostNames = builtins.filter
+        (name: hosts.${name} == "directory")
+        (builtins.attrNames hosts);
+
+      # Shared NixOS modules
+      sharedModules = [
+        ./configuration.nix
+        ./mods
+        home-manager.nixosModules.home-manager
+
+        {
+          audio.enable = true;
+          keyb.enable = true;
+          thunar.enable = true;
+          style.enable = true;
+
+          environment.systemPackages = with pkgs; [
+            helium
+          ];
+
+          home-manager = {
+            backupFileExtension = "bak";
+            useGlobalPkgs = true;
+            useUserPackages = true;
+
+            extraSpecialArgs = {
+              inherit upkgs inputs zen-browser noctalia oniri;
+              yapfast = yapfast.packages.${system}.yapfast;
+            };
+
+            users.unsyned = {
+              imports = [ ./home.nix ];
+
+              home.stateVersion = "26.05"; # move to host/config.nix if versions diverge {home-manager.users.unsyned.home.stateVersion = "26.05";}
+              home.username = "unsyned";
+              home.homeDirectory = "/home/unsyned";
+            };
+          };
+        }
+      ];
+
+      # Generate each host configuration automatically
+      mkHost = hostname: lib.nixosSystem {
+        inherit system pkgs;
+
+        specialArgs = {
+          inherit noctalia oniri inputs;
+        };
+
+        modules = sharedModules ++ [
+          (hostsDir + "/${hostname}/configuration.nix")
+          (hostsDir + "/${hostname}/hardware-configuration.nix")
+        ];
+      };
+
+    in
+    lib.genAttrs hostNames mkHost;
+
       in {
         packages = {
           ${system} = {
@@ -97,76 +167,6 @@
           };
         };
 
-        nixosConfigurations = {
-          iris = lib.nixosSystem {
-            inherit system pkgs;
-
-            specialArgs = {
-              inherit noctalia oniri inputs;
-            };
-
-            modules = [
-              ./configuration.nix
-              ./hosts/iris/configuration.nix
-              ./hosts/iris/hardware-configuration.nix
-              ./mods
-
-              home-manager.nixosModules.home-manager
-
-              {
-                environment.systemPackages = with pkgs; [
-                  helium
-                ];
-
-                home-manager = {
-                  backupFileExtension = "bak";
-                  useGlobalPkgs = true;
-
-                  extraSpecialArgs = {
-                    inherit upkgs;
-                    inherit inputs;
-                    inherit zen-browser;
-                    inherit noctalia;
-                    inherit oniri;
-                  };
-
-                  users.unsyned = {
-                    imports = [ ./home.nix ];
-
-                    home.stateVersion = "26.05";
-
-                    home.username = "unsyned";
-                    home.homeDirectory = "/home/unsyned";
-                  };
-                };
-              }
-            ];
-          };
-
-          # nic = lib.nixosSystem {
-          #   inherit system;
-          #   modules = [
-          #     ./configuration.nix
-          #       ./hosts/iris/configuration.nix
-          #       ./hosts/iris/hardware-configuration.nix
-          #   ];
-          # }
-        };
-
-        # homeConfigurations = {
-        #   unsyned = home-manager.lib.homeManagerConfiguration {
-        #     inherit pkgs;
-        #
-        #     modules = [ ./home.nix ];
-        #
-        #     extraSpecialArgs = {
-        #       inherit upkgs;
-        #       inherit inputs;
-        #       inherit zen-browser;
-        #       inherit noctalia;
-        #       inherit oniri;
-        #     };
-        #   };
-        # };
+        nixosConfigurations = mkHosts {};
       };
 }

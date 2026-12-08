@@ -1,13 +1,16 @@
-{ pkgs, upkgs, zen-browser, ... }:
+{ pkgs, upkgs, zen-browser, yapfast, ... }:
 
 {
   home.packages = (with pkgs; [
     spotify
-    zen-browser.packages.${pkgs.system}.default
+    zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    yapfast
 
     # games
     steam
     wineWow64Packages.stable # https://nixos.wiki/wiki/Wine
+    faugus-launcher
+    wowup-cf
 
     # cli
     tree
@@ -15,6 +18,7 @@
     glow # render markdown in cli
     fzf
     ripgrep
+    #jq
     # zoxide
 
     # utility
@@ -71,7 +75,7 @@
 
     # other applications
     obsidian.enable = true;
-    vscode.enable = true;
+#     vscode.enable = true;
     helium.enable = true;
 
     # gaming/media applications

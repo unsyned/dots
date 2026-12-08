@@ -62,8 +62,9 @@
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users."unsyned" = {
     isNormalUser = true;
+    uid = 1000;
     description = "sy";
-    extraGroups = [ "networkmanager" "wheel" "greetd" ];
+    extraGroups = [ "networkmanager" "wheel" "video" "audio" "greetd" ];
     packages = with pkgs; [
     #  thunderbird
     ];
@@ -82,8 +83,9 @@
   # List services that you want to enable:
 
   # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
+  # local send port
+  networking.firewall.allowedTCPPorts = [ 53317 ];
+  networking.firewall.allowedUDPPorts = [ 53317 ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
 
