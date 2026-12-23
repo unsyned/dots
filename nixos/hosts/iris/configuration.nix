@@ -4,7 +4,7 @@
 
 {
   # requires later kernel version
-  boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_2;
+  boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
 
   networking.hostName = "iris";
 

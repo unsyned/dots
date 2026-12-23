@@ -14,6 +14,10 @@
     programs.thunar.plugins = with pkgs; [
       thunar-archive-plugin
       thunar-volman
+      xarchiver
+      file-roller
+      # zip
+      # unzip
     ];
 
     services.gvfs.enable = true; # enable automount, trash, etc

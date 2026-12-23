@@ -109,9 +109,30 @@ output "ASUSTek COMPUTER INC VG259QR N2LMQS151119" {
     }
 }
 
-layer-rule {
-  // match namespace="^noctalia-wallpaper$"
-  place-within-backdrop true
+output "LG Electronics LG FULL HD 011INFK3Z235" {
+    mode "1920x1080@60"
+
+    scale 1.0
+    transform "normal"
+
+    position x=1720 y=0
+}
+
+window-rule {
+    match app-id="^steam_app_"
+    match app-id="^gamescope$"
+
+    // open-fullscreen true
+    open-maximized-to-edges true
+    variable-refresh-rate true
+    geometry-corner-radius 0
+
+    focus-ring {
+        off
+    }
+    border {
+        off
+    }
 }
 
 layout {

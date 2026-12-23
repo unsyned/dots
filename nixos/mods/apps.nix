@@ -18,7 +18,9 @@
     glow # render markdown in cli
     fzf
     ripgrep
-    #jq
+    jq
+    zip
+    unzip
     # zoxide
 
     # utility
